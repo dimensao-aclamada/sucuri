@@ -1,0 +1,9 @@
+[project]
+name = "sucuri"
+version = "0.1.0"
+description = "Quick Python environment launcher"
+authors = [{name = "Alex Ruco"}]
+requires-python = ">=3.8"
+
+[project.scripts]
+sucuri = "sucuri.cli:run_script_with_env"
