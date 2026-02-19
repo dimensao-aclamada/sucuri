@@ -6,17 +6,6 @@ install dependencies, and execute a Python script.
 
 Usage:
     sucuri script.py
-
-Behavior:
-    - Creates a .sucuri_venv directory next to the script (if not present)
-    - Upgrades pip inside the environment
-    - Installs dependencies from requirements.txt (if found)
-    - Executes the target script using the environment's Python interpreter
-
-Limitations:
-    - Assumes Python 3.8+ is available in PATH
-    - Only installs dependencies from requirements.txt in the same directory
-    - Does not yet support pyproject.toml parsing
 """
 
 import subprocess
@@ -43,7 +32,7 @@ def run_script_with_env(script_path: str) -> None:
     project_dir = script.parent
     venv_dir = project_dir / ".sucuri_venv"
 
-    # Create virtual environment if it doesn't exist
+    # Create virtual environment if needed
     if not venv_dir.exists():
         print("Creating virtual environment...")
         subprocess.run(
@@ -51,7 +40,7 @@ def run_script_with_env(script_path: str) -> None:
             check=True
         )
 
-    # Determine platform-specific python path
+    # Determine correct Python binary
     if sys.platform == "win32":
         python_bin = venv_dir / "Scripts" / "python.exe"
     else:
@@ -73,7 +62,7 @@ def run_script_with_env(script_path: str) -> None:
             check=True
         )
     else:
-        # ASSUMPTION: Only requirements.txt is supported for dependency management
+        # ASSUMPTION: Only requirements.txt is supported
         print("No requirements.txt found. Skipping dependency installation.")
 
     # Execute script
@@ -84,18 +73,28 @@ def run_script_with_env(script_path: str) -> None:
     )
 
 
-if __name__ == "__main__":
-    # Minimal behavior check with mock argument
+def main() -> None:
+    """
+    CLI entry point for sucuri.
+
+    Parses command-line arguments and delegates execution
+    to run_script_with_env().
+    """
     if len(sys.argv) < 2:
         print("Usage: sucuri <script.py>")
         sys.exit(1)
 
-    run_script_with_env(sys.argv[1])
+    script_path = sys.argv[1]
+    run_script_with_env(script_path)
+
+
+if __name__ == "__main__":
+    main()
 
 
 # TODO:
-# - Add support for pyproject.toml (PEP 621 parsing)
-# - Add dependency caching mechanism
-# - Add optional --rebuild flag
-# - Improve cross-platform handling
-# - Add logging instead of print statements
+# - Add argparse support for flags
+# - Add --rebuild option
+# - Add dependency hashing
+# - Add logging
+# - Add test coverage
